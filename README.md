@@ -21,9 +21,9 @@ Python 3, Django 5, Django REST Framework (DRF), PostgreSQL, JavaScript (Fetch A
 ## Скриншоты интерфейса:
 
 ![Канбан-доска](docs/board.png)
-![...](...)
+
 ![Главная страница](docs/projects.png)
-![...](...)
+
 ![Карточка задачи с описанием](docs/task_detail.png)
 
 ## Инструкция по локальному запуску (пошагово):
