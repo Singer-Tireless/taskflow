@@ -1,9 +1,12 @@
 from django.shortcuts import render, redirect
-from projects.forms import ProjectForm, TaskForm
+from projects.forms import ProjectForm, TaskForm, InviteMemberForm, CommentForm
 from projects.models import Project, Task, Comment, ProjectMember
+from users.models import User
+from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
+User = get_user_model()
 
 
 def project_list(request):
@@ -44,11 +47,25 @@ def task_detail(request, task_id):
     membership = ProjectMember.objects.filter(project=task.project, user=request.user).first()
     if membership is None:
         return HttpResponseForbidden("У вас нет доступа к этой задаче")
-    
-    comments = Comment.objects.filter(task=task)
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.task = task
+            comment.author = request.user
+            comment.save()
 
-    context = {'task': task,
-               'comments': comments}
+            return redirect('projects:task_detail', task_id=task_id)
+    else:
+        form = CommentForm()
+        
+    comments = Comment.objects.filter(task=task).order_by('-created_at')
+
+    context = {
+        'form': form,
+        'task': task,
+        'comments': comments
+    }
     
     return render(request, "projects/task_detail.html", context=context)
 
@@ -96,3 +113,32 @@ def task_create(request, project_id):
         'title': 'Новая задача'
     }
     return render(request, 'projects/form.html', context=context)
+
+
+@login_required
+def project_invite(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+    membership = ProjectMember.objects.filter(project=project, user=request.user).first()
+    if membership is None or membership.role != ProjectMember.Role.OWNER:
+        return HttpResponseForbidden("Только владелец может приглашать участников")
+    if request.method == 'POST':
+        form = InviteMemberForm(request.POST)
+        if form.is_valid():
+            username = form.cleaned_data['username']
+            invited_user = User.objects.filter(username=username).first()
+            if invited_user == project.owner:
+                form.add_error('username', 'Нельзя изменить роль владельца проекта')
+            elif not invited_user:
+                form.add_error('username', 'Пользователь с таким логином не найден')
+            else:
+                ProjectMember.objects.update_or_create(project=project, user=invited_user, defaults={'role': form.cleaned_data['role']})
+                return redirect('projects:project_detail', project_id=project.id)
+    else:
+        form = InviteMemberForm()
+
+    context = {
+        'form': form,
+        'project': project,
+        'title': f'Пригласить в {project.title}'
+    }
+    return render(request, 'projects/form.html', context=context)  

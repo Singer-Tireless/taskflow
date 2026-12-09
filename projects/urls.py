@@ -10,4 +10,5 @@ urlpatterns = [
     path("task/<int:task_id>/", views.task_detail, name='task_detail'),
     path("project/create/", views.project_create, name='project_create'),
     path("project/<int:project_id>/task/create/", views.task_create, name='task_create'),
+    path("project/<int:project_id>/invite/", views.project_invite, name='project_invite'),
 ]
