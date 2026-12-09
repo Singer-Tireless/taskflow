@@ -7,8 +7,12 @@
         <div class="card-body">
             <h5 class="card-title">{{ project.title }}</h5>
             <p class="card-text">{{ project.description }}</p>
+            <a href="{% url 'projects:project_detail' project.id %}" class="btn btn-primary btn-sm">
+                Открыть доску
+            </a> <br>
             <small class="text-muted">Владелец: {{ project.owner }}</small>
         </div>
+    </div>
     {% empty %} 
         <p>Проектов пока нет</p>
     {% endfor %}

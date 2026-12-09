@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+    <h1>{{ project.title }}</h1>
+    <p>{{ project.description }}</p>
+    <div class="row">
+        <div class="col-md-4">
+            <h4>Нужно сделать</h4>
+            {% for task in todo %}
+            <div class="card mb-2 task-card">
+                <div class="card-body">
+                    <h5>
+                        <a href="{% url 'projects:task_detail' task.id %}" class="card-title stretched-link text-decoration-none text-dark">
+                            {{ task.title }}
+                        </a>    
+                    </h5>
+                    <p class="card-text">{{ task.description }}</p>
+                    <span class="badge bg-secondary">{{ task.get_priority_display }}</span>
+                    <small class="text-muted">Исполнитель: {{ task.assignee }}</small>
+                </div>
+            </div>
+            {% empty %}
+                <p>Задач пока нет</p>
+            {% endfor %}
+        </div>
+        <div class="col-md-4">
+            <h4>В работе</h4>
+            {% for task in in_progress %}
+                <div class="card mb-2 task-card">
+                    <div class="card-body">
+                        <h5>
+                            <a href="{% url 'projects:task_detail' task.id %}" class="card-title stretched-link text-decoration-none text-dark">
+                            {{ task.title }}
+                            </a>    
+                        </h5>
+                        <p class="card-text">{{ task.description }}</p>
+                        <span class="badge bg-secondary">{{ task.get_priority_display }}</span>
+                        <small class="text-muted">Исполнитель: {{ task.assignee }}</small>      
+                    </div>
+                </div>
+            {% empty %}
+                <p>Задач пока нет</p>
+            {% endfor %}
+        </div>
+        <div class="col-md-4">
+            <h4>Готово</h4>
+            {% for task in done %}
+                <div class="card mb-2 task-card">
+                    <div class="card-body">
+                        <h5>
+                            <a href="{% url 'projects:task_detail' task.id %}" class="card-title stretched-link text-decoration-none text-dark">
+                                {{ task.title }}
+                            </a>    
+                        </h5>
+                        <p class="card-text">{{ task.description }}</p>
+                        <span class="badge bg-secondary">{{ task.get_priority_display }}</span>
+                        <small class="text-muted">Исполнитель: {{ task.assignee }}</small>
+                    </div>
+                </div>
+            {% empty %}
+                <p>Задач пока нет</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
