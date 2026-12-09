@@ -28,8 +28,34 @@ Python 3, Django 5, Django REST Framework (DRF), PostgreSQL, JavaScript (Fetch A
 
 ## Инструкция по локальному запуску (пошагово):
 
-1. git clone https://github.com/Singer-Tireless/taskflow
-2. Создание и активация venv
-3. pip install -r requirements.txt
-4. Копирование .env.example в .env и настройка PostgreSQL
-5. python manage.py migrate, createsuperuser, runserver.
+1. Скачать код с GitHub на свой ПК:
+```bash
+git clone https://github.com/Singer-Tireless/taskflow
+cd taskflow
+```
+2. Создать и активировать виртуальное окружение:
+```bash
+python -m venv venv
+
+# Для Windows:
+venv\Scripts\activate
+
+# Для Linux / macOS:
+source venv/bin/activate
+```
+3. Установить все библиотеки из requirements.txt:
+```bash
+pip install -r requirements.txt
+```
+4. Создать локальную базу данных в PostgreSQL (например, taskflow_db через pgAdmin или psql).
+
+5. Создать файл .env на основе образца .env.example:
+Скопировать .env.example -> переименовать в .env и вписать свой SECRET_KEY и пароль от локального PostgreSQL.
+
+6. Применить готовые миграции, создать админа и запустить сервер:
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+После этого сайт открывается в браузере по адресу http://127.0.0.1:8000
