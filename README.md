@@ -16,15 +16,18 @@ Python 3, Django 5, Django REST Framework (DRF), PostgreSQL, JavaScript (Fetch A
 
 - Канбан-доска с 3 статусами, поиском без учета регистра и фильтрацией через Q-объекты.
 
-- REST API эндпоинт (PATCH /api/tasks/<id>/status/) + мгновенное перемещение карточек между колонками на JS (Fetch API) без перезагрузки страницы.
+- REST API эндпоинт (`PATCH /api/tasks/<id>/status/`) + мгновенное перемещение карточек между колонками на JS (Fetch API) без перезагрузки страницы.
 
 ## Скриншоты интерфейса:
 
 ![Канбан-доска](docs/board.png)
+![...](...)
 ![Главная страница](docs/projects.png)
+![...](...)
 ![Карточка задачи с описанием](docs/task_detail.png)
 
 ## Инструкция по локальному запуску (пошагово):
+
 1. git clone https://github.com/Singer-Tireless/taskflow
 2. Создание и активация venv
 3. pip install -r requirements.txt
