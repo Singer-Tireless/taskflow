@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Tasks{% endblock %}
 
 {% block content %}
@@ -30,10 +31,10 @@
         </button>
     </form>
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-4" id="col-todo">
             <h4>Нужно сделать</h4>
             {% for task in todo %}
-            <div class="card mb-2 task-card">
+            <div class="card mb-2 task-card" id="task-card-{{ task.id }}">
                 <div class="card-body">
                     <h5>
                         <a href="{% url 'projects:task_detail' task.id %}" class="card-title stretched-link text-decoration-none text-dark">
@@ -43,16 +44,23 @@
                     <p class="card-text">{{ task.description }}</p>
                     <span class="badge bg-secondary">{{ task.get_priority_display }}</span>
                     <small class="text-muted">Исполнитель: {{ task.assignee }}</small>
+                    {% if membership.role != 'viewer' %}
+                        <select class="form-select form-select-sm mt-2 status-select position-relative z-2" data-task-id="{{ task.id }}">
+                            <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>Нужно сделать</option>
+                            <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                            <option value="done" {% if task.status == 'done' %}selected{% endif %}>Готово</option>
+                        </select>
+                    {% endif %}
                 </div>
             </div>
             {% empty %}
                 <p>Задач пока нет</p>
             {% endfor %}
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4" id="col-in_progress">
             <h4>В работе</h4>
             {% for task in in_progress %}
-                <div class="card mb-2 task-card">
+                <div class="card mb-2 task-card" id="task-card-{{ task.id }}">
                     <div class="card-body">
                         <h5>
                             <a href="{% url 'projects:task_detail' task.id %}" class="card-title stretched-link text-decoration-none text-dark">
@@ -62,16 +70,23 @@
                         <p class="card-text">{{ task.description }}</p>
                         <span class="badge bg-secondary">{{ task.get_priority_display }}</span>
                         <small class="text-muted">Исполнитель: {{ task.assignee }}</small>      
+                        {% if membership.role != 'viewer' %}
+                            <select class="form-select form-select-sm mt-2 status-select position-relative z-2" data-task-id="{{ task.id }}">
+                                <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>Нужно сделать</option>
+                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                                <option value="done" {% if task.status == 'done' %}selected{% endif %}>Готово</option>
+                            </select>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}
                 <p>Задач пока нет</p>
             {% endfor %}
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4" id="col-done">
             <h4>Готово</h4>
             {% for task in done %}
-                <div class="card mb-2 task-card">
+                <div class="card mb-2 task-card" id="task-card-{{ task.id }}">
                     <div class="card-body">
                         <h5>
                             <a href="{% url 'projects:task_detail' task.id %}" class="card-title stretched-link text-decoration-none text-dark">
@@ -81,6 +96,13 @@
                         <p class="card-text">{{ task.description }}</p>
                         <span class="badge bg-secondary">{{ task.get_priority_display }}</span>
                         <small class="text-muted">Исполнитель: {{ task.assignee }}</small>
+                        {% if membership.role != 'viewer' %}
+                            <select class="form-select form-select-sm mt-2 status-select position-relative z-2" data-task-id="{{ task.id }}">
+                                <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>Нужно сделать</option>
+                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                                <option value="done" {% if task.status == 'done' %}selected{% endif %}>Готово</option>
+                            </select>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}
@@ -88,4 +110,7 @@
             {% endfor %}
         </div>
     </div>
+
+<script src="{% static 'js/board.js' %}"></script>
+
 {% endblock %}
