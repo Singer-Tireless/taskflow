@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+    {% for project in projects %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">{{ project.title }}</h5>
+            <p class="card-text">{{ project.description }}</p>
+            <small class="text-muted">Владелец: {{ project.owner }}</small>
+        </div>
+    {% empty %} 
+        <p>Проектов пока нет</p>
+    {% endfor %}
+{% endblock %}
