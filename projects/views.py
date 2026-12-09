@@ -8,8 +8,30 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.db.models import Q
 
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from .serializers import TaskStatusSerializer
+
+
 User = get_user_model()
 
+
+class TaskStatusUpdateAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    def patch(self, request, task_id):
+        task = get_object_or_404(Task, id=task_id)
+        membership = ProjectMember.objects.filter(project=task.project, user=request.user).first()
+        if membership is None or membership.role == ProjectMember.Role.VIEWER:
+            return Response({'detail':'Недостаточно прав'}, status=status.HTTP_403_FORBIDDEN)
+        serializer = TaskStatusSerializer(task, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
 
 def project_list(request):
     if request.user.is_authenticated:
