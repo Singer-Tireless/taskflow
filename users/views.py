@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
-from .forms import CustomUserCreationForm
+from users.forms import CustomUserCreationForm
+
 
 def register(request):
     if request.method == "POST":
