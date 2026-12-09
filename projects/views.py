@@ -197,3 +197,41 @@ def task_change_status(request, task_id):
         'task': task,
     }
     return render(request, 'projects/task_detail.html', context=context)
+
+
+
+@login_required
+def task_edit(request, task_id):
+    task = get_object_or_404(Task, id=task_id)
+    membership = ProjectMember.objects.filter(project=task.project, user=request.user).first()
+    if membership is None or membership.role == ProjectMember.Role.VIEWER:
+        return HttpResponseForbidden("Только владелец и исполнитель меняют задачи")
+    if request.method == 'POST':
+        form = TaskForm(request.POST, instance=task)
+        if form.is_valid():
+            task = form.save()
+            task.save()
+            return redirect('projects:task_detail', task_id=task.id)
+    else:
+        form = TaskForm(instance=task)
+
+    context = {
+        'task': task,
+        'form': form,
+        'title': 'Редактировать задачу',
+    }
+    return render(request, 'projects/form.html', context=context)
+
+
+@login_required
+def task_delete(request, task_id):
+    task = get_object_or_404(Task, id=task_id)
+    membership = ProjectMember.objects.filter(project=task.project, user=request.user).first()
+    if membership is None or membership.role != ProjectMember.Role.OWNER:
+        return HttpResponseForbidden("Только владелец может удалять задачи")
+    if request.method == 'POST':
+        project_id = task.project.id
+        task.delete()
+        return redirect('projects:project_detail', project_id=project_id)
+
+    return redirect('projects:task_detail', task_id=task.id)

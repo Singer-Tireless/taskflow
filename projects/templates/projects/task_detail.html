@@ -16,6 +16,11 @@
                     <a href="{% url 'projects:project_detail' task.project.id %}" class="btn btn-primary btn-sm">
                         Назад к доске
                     </a>
+                    {% if membership.role != 'viewer' %}
+                        <a href="{% url 'projects:task_edit' task.id %}" class="btn btn-primary btn-sm">
+                            Редактировать
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -43,6 +48,14 @@
                     Отправить
                 </button>
             </form>
+            {% if membership.role == 'owner' %}
+                <form method="post" action="{% url 'projects:task_delete' task.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm mt-2">
+                        Удалить
+                    </button>
+                </form>
+            {% endif %}
             {% for comment in comments %}
             <div class="card mb-2">
                 <div class="card-body">

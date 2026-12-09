@@ -13,4 +13,6 @@ urlpatterns = [
     path("project/<int:project_id>/invite/", views.project_invite, name='project_invite'),
     path("task/<int:task_id>/status/", views.task_change_status, name='task_change_status'),
     path("api/tasks/<int:task_id>/status/", views.TaskStatusUpdateAPIView.as_view(), name='api_task_status'),
+    path("task/<int:task_id>/edit/", views.task_edit, name='task_edit'),
+    path("task/<int:task_id>/delete/", views.task_delete, name='task_delete'),
 ]
