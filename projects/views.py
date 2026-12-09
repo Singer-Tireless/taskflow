@@ -6,6 +6,8 @@ from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
+from django.db.models import Q
+
 User = get_user_model()
 
 
@@ -25,7 +27,13 @@ def project_detail(request, project_id):
     if membership is None:
         return HttpResponseForbidden("У вас нет доступа к этому проекту")
     
-    tasks = Task.objects.filter(project=project)
+    tasks = Task.objects.filter(project=project).order_by('-created_at')
+    search_query = request.GET.get('q', '').strip()
+    priority_filter = request.GET.get('priority','')
+    if search_query:
+        tasks = tasks.filter(Q(title__icontains=search_query) | Q(description__icontains=search_query))
+    if priority_filter:
+        tasks = tasks.filter(priority=priority_filter)
     todo = tasks.filter(status=Task.Status.TODO)
     in_progress = tasks.filter(status=Task.Status.IN_PROGRESS)
     done = tasks.filter(status=Task.Status.DONE)
@@ -33,9 +41,12 @@ def project_detail(request, project_id):
     context = {'project': project,
                'membership': membership,
                'tasks': tasks,
+               'search_query': search_query,
+               'priority_filter': priority_filter,
                'todo': todo,
                'in_progress': in_progress,
-               'done': done
+               'done': done,
+               'priorities': Task.Priority.choices
                }
     
     return render(request, "projects/project_detail.html", context=context)
@@ -64,7 +75,9 @@ def task_detail(request, task_id):
     context = {
         'form': form,
         'task': task,
-        'comments': comments
+        'comments': comments,
+        'membership': membership,
+        'statuses': Task.Status.choices
     }
     
     return render(request, "projects/task_detail.html", context=context)
@@ -90,6 +103,7 @@ def project_create(request):
     }
 
     return render(request, 'projects/form.html', context=context)
+
 
 @login_required
 def task_create(request, project_id):
@@ -142,3 +156,22 @@ def project_invite(request, project_id):
         'title': f'Пригласить в {project.title}'
     }
     return render(request, 'projects/form.html', context=context)  
+
+
+@login_required
+def task_change_status(request, task_id):
+    task = get_object_or_404(Task, id=task_id)
+    membership = ProjectMember.objects.filter(project=task.project, user=request.user).first()
+    if membership is None or membership.role == ProjectMember.Role.VIEWER:
+        return HttpResponseForbidden("Только владелец и исполнитель меняют роли задачи")
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+        if new_status in Task.Status.values:
+            task.status = new_status
+            task.save()
+            return redirect('projects:task_detail', task_id=task.id)
+
+    context = {
+        'task': task,
+    }
+    return render(request, 'projects/task_detail.html', context=context)

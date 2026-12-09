@@ -15,6 +15,20 @@
         {% endif %}
     {% endif %}
     <p>{{ project.description }}</p>
+    <form method="get" class="row g-2 mb-4">
+        <input type="text" name="q" value="{{ search_query }}">
+        <select name="priority"> 
+            <option value="">Все приоритеты</option>
+            {% for value, label in priorities %}
+                <option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm mt-2">
+            Фильтровать
+        </button>
+    </form>
     <div class="row">
         <div class="col-md-4">
             <h4>Нужно сделать</h4>
